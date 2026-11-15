@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+﻿import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LocalizationPipe } from '@abp/ng.core';
@@ -69,6 +69,9 @@ export class PantryComponent implements OnInit {
   }
 
   abrirEditar(item: PantryItemDto): void {
+    if (!item.id) {
+      return;
+    }
     this.selectedId = item.id;
     let fecha = '';
     if (item.expirationDate) {
@@ -109,6 +112,9 @@ export class PantryComponent implements OnInit {
   }
 
   consumir(item: PantryItemDto): void {
+    if (!item.id) {
+      return;
+    }
     this.pantryService.consume(item.id).subscribe({
       next: () => {
         this.cargarDatos();
@@ -117,11 +123,15 @@ export class PantryComponent implements OnInit {
   }
 
   eliminar(item: PantryItemDto): void {
+    if (!item.id) {
+      return;
+    }
+    const itemId = item.id;
     this.confirmationService
       .warn('::Pantry:DeleteConfirmation', '::Pantry:AreYouSure')
       .subscribe((status) => {
         if (status === Confirmation.Status.confirm) {
-          this.pantryService.delete(item.id).subscribe({
+          this.pantryService.delete(itemId).subscribe({
             next: () => {
               this.cargarDatos();
             },

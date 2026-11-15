@@ -1,4 +1,4 @@
-# SmartPantry
+﻿# SmartPantry
 
 Repositorio del Trabajo Práctico Integrador de Desarrollo de Software 2026 - UTN FRCU.  
 Solución monolítica en capas basada en **ABP Framework (Layered)** con frontend en **Angular** y persistencia mediante **Entity Framework Core**.
@@ -19,7 +19,7 @@ Para compilar y ejecutar la solución en un entorno local, se requiere contar co
   ```bash
   node --version
   ```
-- **Yarn 1.22.x**. Comprobar con:
+- **Yarn 1.22.x** o **npm**. Comprobar con:
   ```bash
   yarn --version
   ```
@@ -82,8 +82,8 @@ dotnet run --project .\src\SmartPantry.HttpApi.Host
 En una segunda terminal, ingresar a la carpeta `angular`, instalar paquetes y levantar el servidor:
 ```powershell
 cd angular
-yarn install
-yarn start
+yarn install # o npm install
+yarn start   # o npm start
 ```
 - **Aplicación Web:** http://localhost:4200
 
@@ -99,9 +99,46 @@ dotnet test .\SmartPantry.slnx
 ```
 
 ### Frontend (Angular)
-Comandos para compilar el frontend y ejecutar las pruebas en modo headless:
+Comandos para compilar el frontend y ejecutar las pruebas unitarias:
 ```powershell
 cd angular
-yarn build
-yarn test --watch=false --browsers=ChromeHeadless
+npm run build
+npm test
+```
 
+---
+
+## TP 10 - Interfaz de Usuario con Angular: "Mi Despensa" (RF-11)
+
+### 1. Decisión sobre los ítems consumidos (Regla de negocio 6)
+De acuerdo a la **regla de negocio 6**, los ítems que se marcan como consumidos no se borran automáticamente de la base de datos. En la aplicación:
+- Se conservan como historial visible dentro de la grilla de despensa.
+- Se diferencian visualmente a través del estado: los ítems activos muestran un badge verde (`Activo`) y disponen de la acción de consumo, mientras que los consumidos muestran un badge secundario (`Consumido`) y ocultan dicha acción para prevenir consumos redundantes.
+- Si el usuario desea remover definitivamente un ítem consumido de su despensa, puede realizarlo de forma explícita mediante la opción "Eliminar".
+
+### 2. Justificación sobre el uso de ListService
+En el componente `PantryComponent` se optó por invocar directamente `PantryItemService.getList(...)` gestionando el ciclo de vida mediante observables y variables de estado (`isLoading`, `hasError`, `items`). Esto permite:
+- Control fino y desacoplado de los **cuatro estados de pantalla** exigidos por la cátedra (carga con spinner, error con botón de reintento, lista vacía con mensaje informativo y tabla de resultados).
+- Total independencia de la plantilla genérica para facilitar pruebas unitarias sin dependencias externas de rendering o stream de suscripción global de `ListService`.
+
+### 3. Criterio de fechas y localización
+- **Formato y presentación:** Las fechas se renderizan mediante pipes de Angular (`date:'mediumDate'`), adaptándose a la configuración regional de la aplicación y del navegador del usuario.
+- **Criterio UTC:** Coincide con el criterio establecido en el worker de vencimientos del **TP 08**. El backend almacena las fechas truncadas a nivel de día bajo UTC (`DateTime?.Date`). Al editar un ítem, el frontend envía la fecha normalizada en ISO UTC (`toISOString()`), garantizando coherencia temporal y evitando desfases horarios locales.
+- **Datos faltantes (RF-09):** Cuando un ítem no posee cantidad, unidad o fecha de vencimiento cargada, la tabla lo comunica claramente con la etiqueta localizada `::Pantry:NotSpecified` ("Sin especificar" / "Not specified") sin inventar valores ficticios.
+
+### 4. Manejo de errores y validaciones
+- **Validación del lado del cliente y servidor:** El formulario reactivo de edición valida que la cantidad no sea negativa (`min: 0`) y que la unidad no exceda los 50 caracteres (`maxLength: 50`), deshabilitando el guardado mientras haya errores o mientras se procesa la petición (`isSaving`). Estas reglas coinciden con los DataAnnotations del DTO (`UpdatePantryItemDto`) y validaciones del dominio (`PantryItem.SetQuantity`).
+- **Manejo de errores HTTP:** En la carga, los errores activan el banner de error localizado con botón para reintentar la consulta. Al guardar, si la petición es rechazada por el servidor, el modal no se cierra y los valores ingresados no se pierden, permitiendo corregirlos.
+- **Confirmación de eliminación:** La eliminación requiere confirmación mediante `ConfirmationService` de `@abp/ng.theme.shared`. Si el usuario cancela, no se emite ninguna petición HTTP hacia el servidor.
+- **Aislamiento por usuario:** El backend (`PantryItemAppService`) obtiene siempre el usuario autenticado mediante `ICurrentUser.GetId()`. Si se intenta acceder a un ítem inexistente o perteneciente a otro usuario, el servicio responde con `EntityNotFoundException` (HTTP 404), garantizando aislamiento absoluto de datos entre usuarios.
+
+### 5. Resumen de Pruebas Automatizadas
+- **Backend (.NET):** 47 pruebas unitarias y de integración en verde (`SmartPantry.Domain.Tests`, `SmartPantry.Application.Tests`, `SmartPantry.EntityFrameworkCore.Tests`).
+- **Frontend (Angular / Vitest):** 7 pruebas unitarias en verde que cubren:
+  1. Carga inicial y despliegue del estado con resultados.
+  2. Manejo de estado de despensa vacía.
+  3. Manejo de estado de error del backend.
+  4. Validación de cantidad no negativa en el formulario de edición.
+  5. Envío exitoso con datos válidos de edición.
+  6. Confirmación de eliminación y llamada al servicio.
+  7. Cancelación de confirmación sin llamada al servidor.
