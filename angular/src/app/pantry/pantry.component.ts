@@ -1,4 +1,4 @@
-﻿import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LocalizationPipe } from '@abp/ng.core';
@@ -29,6 +29,9 @@ export class PantryComponent implements OnInit {
   private pantryService = inject(PantryItemService);
   private confirmationService = inject(ConfirmationService);
   private fb = inject(FormBuilder);
+  private cdr = inject(ChangeDetectorRef, { optional: true });
+  private destroyRef = inject(DestroyRef, { optional: true });
+  private destroyed = false;
 
   items: PantryItemDto[] = [];
   isLoading = false;
@@ -38,6 +41,20 @@ export class PantryComponent implements OnInit {
   isSaving = false;
   selectedId = '';
   form!: FormGroup;
+
+  constructor() {
+    this.destroyRef?.onDestroy(() => {
+      this.destroyed = true;
+    });
+  }
+
+  private actualizarVista(): void {
+    if (this.destroyed || !this.cdr) {
+      return;
+    }
+    this.cdr.markForCheck();
+    this.cdr.detectChanges();
+  }
 
   ngOnInit(): void {
     this.crearFormulario();
@@ -55,15 +72,18 @@ export class PantryComponent implements OnInit {
   cargarDatos(): void {
     this.isLoading = true;
     this.hasError = false;
+    this.cdr?.markForCheck();
 
     this.pantryService.getList({ skipCount: 0, maxResultCount: 100 }).subscribe({
       next: (res) => {
         this.items = res.items || [];
         this.isLoading = false;
+        this.actualizarVista();
       },
       error: () => {
         this.hasError = true;
         this.isLoading = false;
+        this.actualizarVista();
       },
     });
   }
@@ -85,6 +105,7 @@ export class PantryComponent implements OnInit {
     });
 
     this.isModalOpen = true;
+    this.actualizarVista();
   }
 
   guardar(): void {
@@ -103,10 +124,12 @@ export class PantryComponent implements OnInit {
       next: () => {
         this.isSaving = false;
         this.isModalOpen = false;
+        this.actualizarVista();
         this.cargarDatos();
       },
       error: () => {
         this.isSaving = false;
+        this.actualizarVista();
       },
     });
   }
