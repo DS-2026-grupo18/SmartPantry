@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { LocalizationPipe } from '@abp/ng.core';
 import {
   ConfirmationService,
@@ -65,8 +65,28 @@ export class PantryComponent implements OnInit {
     this.form = this.fb.group({
       quantity: [null, [Validators.min(0)]],
       unit: ['', [Validators.maxLength(50)]],
-      expirationDate: [null],
+      expirationDate: [null, [this.validarFecha]],
     });
+  }
+
+  private validarFecha(control: AbstractControl): ValidationErrors | null {
+    const valor = control.value;
+    if (!valor) {
+      return null;
+    }
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(valor));
+    if (!match) {
+      return { invalidDate: true };
+    }
+    const anio = Number(match[1]);
+    const mes = Number(match[2]);
+    const dia = Number(match[3]);
+    const fecha = new Date(Date.UTC(anio, mes - 1, dia));
+    const esValida =
+      fecha.getUTCFullYear() === anio &&
+      fecha.getUTCMonth() === mes - 1 &&
+      fecha.getUTCDate() === dia;
+    return esValida ? null : { invalidDate: true };
   }
 
   cargarDatos(): void {

@@ -127,18 +127,19 @@ En el componente `PantryComponent` se optó por invocar directamente `PantryItem
 - **Datos faltantes (RF-09):** Cuando un ítem no posee cantidad, unidad o fecha de vencimiento cargada, la tabla lo comunica claramente con la etiqueta localizada `::Pantry:NotSpecified` ("Sin especificar" / "Not specified") sin inventar valores ficticios.
 
 ### 4. Manejo de errores y validaciones
-- **Validación del lado del cliente y servidor:** El formulario reactivo de edición valida que la cantidad no sea negativa (`min: 0`) y que la unidad no exceda los 50 caracteres (`maxLength: 50`), deshabilitando el guardado mientras haya errores o mientras se procesa la petición (`isSaving`). Estas reglas coinciden con los DataAnnotations del DTO (`UpdatePantryItemDto`) y validaciones del dominio (`PantryItem.SetQuantity`).
+- **Validación del lado del cliente y servidor:** El formulario reactivo de edición valida que la cantidad no sea negativa (`min: 0`), que la unidad no exceda los 50 caracteres (`maxLength: 50`) y que la fecha de vencimiento sea válida, deshabilitando el guardado mientras haya errores o mientras se procesa la petición (`isSaving`). Estas reglas coinciden con los DataAnnotations del DTO (`UpdatePantryItemDto`) y validaciones del dominio (`PantryItem.SetQuantity`).
 - **Manejo de errores HTTP:** En la carga, los errores activan el banner de error localizado con botón para reintentar la consulta. Al guardar, si la petición es rechazada por el servidor, el modal no se cierra y los valores ingresados no se pierden, permitiendo corregirlos.
 - **Confirmación de eliminación:** La eliminación requiere confirmación mediante `ConfirmationService` de `@abp/ng.theme.shared`. Si el usuario cancela, no se emite ninguna petición HTTP hacia el servidor.
 - **Aislamiento por usuario:** El backend (`PantryItemAppService`) obtiene siempre el usuario autenticado mediante `ICurrentUser.GetId()`. Si se intenta acceder a un ítem inexistente o perteneciente a otro usuario, el servicio responde con `EntityNotFoundException` (HTTP 404), garantizando aislamiento absoluto de datos entre usuarios.
 
 ### 5. Resumen de Pruebas Automatizadas
 - **Backend (.NET):** 47 pruebas unitarias y de integración en verde (`SmartPantry.Domain.Tests`, `SmartPantry.Application.Tests`, `SmartPantry.EntityFrameworkCore.Tests`).
-- **Frontend (Angular / Vitest):** 7 pruebas unitarias en verde que cubren:
+- **Frontend (Angular / Vitest):** 8 pruebas unitarias en verde que cubren:
   1. Carga inicial y despliegue del estado con resultados.
   2. Manejo de estado de despensa vacía.
   3. Manejo de estado de error del backend.
   4. Validación de cantidad no negativa en el formulario de edición.
-  5. Envío exitoso con datos válidos de edición.
-  6. Confirmación de eliminación y llamada al servicio.
-  7. Cancelación de confirmación sin llamada al servidor.
+  5. Validación de fecha de vencimiento válida en el formulario de edición.
+  6. Envío exitoso con datos válidos de edición.
+  7. Confirmación de eliminación y llamada al servicio.
+  8. Cancelación de confirmación sin llamada al servidor.
