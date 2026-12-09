@@ -92,6 +92,9 @@
       <div class="mb-3">
         <label class="form-label">{{ '::Pantry:ExpirationDate' | abpLocalization }}</label>
         <input type="date" class="form-control" formControlName="expirationDate" />
+        <div *ngIf="form.get('expirationDate')?.errors?.['invalidDate']" class="text-danger small mt-1">
+          {{ '::Pantry:InvalidDate' | abpLocalization }}
+        </div>
       </div>
     </form>
   </ng-template>

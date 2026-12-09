@@ -90,6 +90,17 @@ describe('PantryComponent', () => {
     expect(mockPantryService.update).not.toHaveBeenCalled();
   });
 
+  it('debe validar que la fecha de vencimiento sea valida en el formulario de edicion', () => {
+    component.abrirEditar(fakeItems[0]);
+
+    component.form.patchValue({ expirationDate: '2026-02-30' });
+    expect(component.form.invalid).toBe(true);
+    expect(component.form.get('expirationDate')?.errors?.['invalidDate']).toBeTruthy();
+
+    component.guardar();
+    expect(mockPantryService.update).not.toHaveBeenCalled();
+  });
+
   it('debe permitir guardar cuando los datos de edicion son validos', () => {
     component.abrirEditar(fakeItems[0]);
 
