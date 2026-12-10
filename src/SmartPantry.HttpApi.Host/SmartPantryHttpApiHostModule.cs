@@ -42,6 +42,7 @@ using Volo.Abp.Studio.Client.AspNetCore;
 using Volo.Abp.Security.Claims;
 using Volo.Abp.BackgroundWorkers;
 using SmartPantry.Products;
+using SmartPantry.ExternalApiMetrics;
 using SmartPantry.ExternalServices;
 using SmartPantry.BackgroundWorkers;
 
@@ -134,13 +135,20 @@ public class SmartPantryHttpApiHostModule : AbpModule
         ConfigureVirtualFileSystem(context);
         ConfigureCors(context, configuration);
 
-        // Registro y configuración del cliente HTTP para Open Food Facts
-        context.Services.AddHttpClient<IExternalProductCatalogClient, OpenFoodFactsProductCatalogClient>(client =>
+        //Cliente HTTP real de Open Food Facts, administrado por IHttpClientFactory (TP07)
+        context.Services.AddHttpClient<OpenFoodFactsProductCatalogClient>(client =>
         {
             client.BaseAddress = new Uri("https://world.openfoodfacts.org/");
             client.Timeout = TimeSpan.FromSeconds(10);
             client.DefaultRequestHeaders.Add("User-Agent", "SmartPantry - UTN FRCU - Grupo18 (florenciabogado20@gmail.com)");
         });
+
+        //Quien pida IExternalProductCatalogClient recibe el decorador de métricas,
+        //que mide cada llamada y delega en el cliente real.
+        context.Services.AddTransient<IExternalProductCatalogClient>(serviceProvider =>
+            new ExternalApiMetricsCatalogClientDecorator(
+                serviceProvider.GetRequiredService<OpenFoodFactsProductCatalogClient>(),
+                serviceProvider.GetRequiredService<IExternalApiCallRecorder>()));
     }
 
     private void ConfigureStudio(IHostEnvironment hostingEnvironment)
