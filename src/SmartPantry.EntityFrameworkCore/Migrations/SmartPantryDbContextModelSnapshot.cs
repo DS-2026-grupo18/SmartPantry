@@ -145,6 +145,30 @@ namespace SmartPantry.Migrations
                     b.ToTable("AppBooks", (string)null);
                 });
 
+            modelBuilder.Entity("SmartPantry.ExternalApiMetrics.ExternalApiCallLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CallTime")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("DurationMs")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("OperationType")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Result")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CallTime");
+
+                    b.ToTable("AppExternalApiCallLogs", (string)null);
+                });
+
             modelBuilder.Entity("SmartPantry.Pantry.ExpirationWarning", b =>
                 {
                     b.Property<Guid>("Id")

@@ -18,6 +18,7 @@ using Volo.Abp.SettingManagement.EntityFrameworkCore;
 using Volo.Abp.OpenIddict.EntityFrameworkCore;
 using Volo.Abp.TenantManagement;
 using Volo.Abp.TenantManagement.EntityFrameworkCore;
+using SmartPantry.ExternalApiMetrics;
 
 namespace SmartPantry.EntityFrameworkCore;
 
@@ -36,6 +37,8 @@ public class SmartPantryDbContext :
     public DbSet<PantryItem> PantryItems { get; set; }
 
     public DbSet<ExpirationWarning> ExpirationWarnings { get; set; }
+
+    public DbSet<ExternalApiCallLog> ExternalApiCallLogs { get; set; }
 
     public DbSet<Author> Authors { get; set; }
 
@@ -145,5 +148,19 @@ public class SmartPantryDbContext :
             b.HasIndex(x => new { x.PantryItemId, x.WarningType }).IsUnique();
             b.HasIndex(x => x.UserId);
         });
+
+        builder.Entity<ExternalApiCallLog>(b =>
+        {
+            b.ToTable(SmartPantryConsts.DbTablePrefix + "ExternalApiCallLogs",
+                SmartPantryConsts.DbSchema);
+            b.ConfigureByConvention();
+            b.Property(x => x.OperationType).IsRequired();
+            b.Property(x => x.Result).IsRequired();
+            b.Property(x => x.DurationMs).IsRequired();
+            b.Property(x => x.CallTime).IsRequired();
+            b.HasIndex(x => x.CallTime);
+        });
     }
+
+
 }
