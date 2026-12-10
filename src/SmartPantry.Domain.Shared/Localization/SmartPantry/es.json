@@ -65,6 +65,7 @@
     "Pantry:InvalidDate": "La fecha no es válida",
     "Pantry:SaveError": "No se pudieron guardar los cambios.",
     "Pantry:ConsumeError": "No se pudo marcar el ítem como consumido.",
-    "Pantry:DeleteError": "No se pudo eliminar el ítem."
+    "Pantry:DeleteError": "No se pudo eliminar el ítem.",
+    "Permission:ExternalApiMetrics": "Consultar métricas de integración"
   }
 }

@@ -73,6 +73,8 @@
                   "Pantry:InvalidDate":  "The date is not valid",
                   "Pantry:SaveError":  "The changes could not be saved.",
                   "Pantry:ConsumeError":  "The item could not be marked as consumed.",
-                  "Pantry:DeleteError":  "The item could not be deleted."
-              }
+                  "Pantry:DeleteError":  "The item could not be deleted.",
+                  "Permission:ExternalApiMetrics": "View integration metrics"
+
+    }
 }
