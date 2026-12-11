@@ -79,12 +79,32 @@ describe('PantryComponent', () => {
     expect(component.items.length).toBe(0);
   });
 
+  it('debe cargar la lista sin el manejo de errores predeterminado de ABP', () => {
+    component.cargarDatos();
+
+    expect(mockPantryService.getList).toHaveBeenCalledWith(
+      { skipCount: 0, maxResultCount: 100 },
+      { skipHandleError: true },
+    );
+  });
+
   it('debe validar que la cantidad no sea negativa en el formulario de edicion', () => {
     component.abrirEditar(fakeItems[0]);
 
     component.form.patchValue({ quantity: -5 });
     expect(component.form.invalid).toBe(true);
     expect(component.form.get('quantity')?.errors?.['min']).toBeTruthy();
+
+    component.guardar();
+    expect(mockPantryService.update).not.toHaveBeenCalled();
+  });
+
+  it('debe validar que la fecha de vencimiento sea valida en el formulario de edicion', () => {
+    component.abrirEditar(fakeItems[0]);
+
+    component.form.patchValue({ expirationDate: '2026-02-30' });
+    expect(component.form.invalid).toBe(true);
+    expect(component.form.get('expirationDate')?.errors?.['invalidDate']).toBeTruthy();
 
     component.guardar();
     expect(mockPantryService.update).not.toHaveBeenCalled();
