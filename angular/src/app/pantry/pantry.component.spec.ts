@@ -79,6 +79,15 @@ describe('PantryComponent', () => {
     expect(component.items.length).toBe(0);
   });
 
+  it('debe cargar la lista sin el manejo de errores predeterminado de ABP', () => {
+    component.cargarDatos();
+
+    expect(mockPantryService.getList).toHaveBeenCalledWith(
+      { skipCount: 0, maxResultCount: 100 },
+      { skipHandleError: true },
+    );
+  });
+
   it('debe validar que la cantidad no sea negativa en el formulario de edicion', () => {
     component.abrirEditar(fakeItems[0]);
 

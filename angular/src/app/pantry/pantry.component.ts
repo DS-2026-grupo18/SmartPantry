@@ -94,7 +94,7 @@ export class PantryComponent implements OnInit {
     this.hasError = false;
     this.cdr?.markForCheck();
 
-    this.pantryService.getList({ skipCount: 0, maxResultCount: 100 }).subscribe({
+    this.pantryService.getList({ skipCount: 0, maxResultCount: 100 }, { skipHandleError: true }).subscribe({
       next: (res) => {
         this.items = res.items || [];
         this.isLoading = false;
