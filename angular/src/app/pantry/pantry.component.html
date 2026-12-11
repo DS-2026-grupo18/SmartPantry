@@ -11,7 +11,10 @@
     </div>
 
     <!-- Estado 2: Error -->
-    <div *ngIf="!isLoading && hasError" class="alert alert-danger d-flex justify-content-between align-items-center">
+    <div
+      *ngIf="!isLoading && hasError"
+      class="alert alert-danger d-flex flex-wrap justify-content-between align-items-center gap-2 mb-0"
+    >
       <span>{{ '::Pantry:Error' | abpLocalization }}</span>
       <button class="btn btn-outline-danger btn-sm" (click)="cargarDatos()">
         {{ '::Pantry:Retry' | abpLocalization }}
@@ -23,45 +26,85 @@
       {{ '::Pantry:Empty' | abpLocalization }}
     </div>
 
-    <!-- Estado 4: Resultados (Tabla) -->
-    <div *ngIf="!isLoading && !hasError && items.length > 0" class="table-responsive">
-      <table class="table table-striped align-middle mb-0">
-        <thead>
-          <tr>
-            <th>{{ '::Pantry:ProductName' | abpLocalization }}</th>
-            <th>{{ '::Pantry:Quantity' | abpLocalization }}</th>
-            <th>{{ '::Pantry:Unit' | abpLocalization }}</th>
-            <th>{{ '::Pantry:ExpirationDate' | abpLocalization }}</th>
-            <th>{{ '::Pantry:Status' | abpLocalization }}</th>
-            <th class="text-end">{{ '::Pantry:Actions' | abpLocalization }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr *ngFor="let item of items">
-            <td class="fw-bold">{{ item.productName }}</td>
-            <td>{{ item.quantity !== null && item.quantity !== undefined ? item.quantity : ('::Pantry:NotSpecified' | abpLocalization) }}</td>
-            <td>{{ item.unit ? item.unit : ('::Pantry:NotSpecified' | abpLocalization) }}</td>
-            <td>{{ item.expirationDate ? (item.expirationDate | date:'mediumDate') : ('::Pantry:NotSpecified' | abpLocalization) }}</td>
-            <td>
-              <span class="badge" [ngClass]="item.status === 1 ? 'bg-success' : 'bg-secondary'">
-                {{ item.status === 1 ? ('::Pantry:Active' | abpLocalization) : ('::Pantry:Consumed' | abpLocalization) }}
-              </span>
-            </td>
-            <td class="text-end">
-              <button class="btn btn-sm btn-outline-primary me-1" (click)="abrirEditar(item)">
-                <i class="fa fa-pencil"></i> {{ '::Pantry:Edit' | abpLocalization }}
-              </button>
-              <button *ngIf="item.status === 1" class="btn btn-sm btn-outline-success me-1" (click)="consumir(item)">
-                <i class="fa fa-check"></i> {{ '::Pantry:Consume' | abpLocalization }}
-              </button>
-              <button class="btn btn-sm btn-outline-danger" (click)="eliminar(item)">
-                <i class="fa fa-trash"></i> {{ '::Pantry:Delete' | abpLocalization }}
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <!-- Estado 4: Resultados (Tabla en pantallas medianas/grandes + Tarjetas en pantallas angostas) -->
+    <ng-container *ngIf="!isLoading && !hasError && items.length > 0">
+      <div class="d-none d-md-block table-responsive">
+        <table class="table table-striped align-middle mb-0">
+          <thead>
+            <tr>
+              <th>{{ '::Pantry:ProductName' | abpLocalization }}</th>
+              <th>{{ '::Pantry:Quantity' | abpLocalization }}</th>
+              <th>{{ '::Pantry:Unit' | abpLocalization }}</th>
+              <th>{{ '::Pantry:ExpirationDate' | abpLocalization }}</th>
+              <th>{{ '::Pantry:Status' | abpLocalization }}</th>
+              <th class="text-end">{{ '::Pantry:Actions' | abpLocalization }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of items">
+              <td class="fw-bold">{{ item.productName }}</td>
+              <td>{{ item.quantity !== null && item.quantity !== undefined ? item.quantity : ('::Pantry:NotSpecified' | abpLocalization) }}</td>
+              <td>{{ item.unit ? item.unit : ('::Pantry:NotSpecified' | abpLocalization) }}</td>
+              <td>{{ item.expirationDate ? (item.expirationDate | date:'mediumDate') : ('::Pantry:NotSpecified' | abpLocalization) }}</td>
+              <td>
+                <span class="badge" [ngClass]="item.status === 1 ? 'bg-success' : 'bg-secondary'">
+                  {{ item.status === 1 ? ('::Pantry:Active' | abpLocalization) : ('::Pantry:Consumed' | abpLocalization) }}
+                </span>
+              </td>
+              <td class="text-end">
+                <div class="d-flex flex-wrap justify-content-end gap-1">
+                  <button class="btn btn-sm btn-outline-primary" (click)="abrirEditar(item)">
+                    <i class="fa fa-pencil"></i> {{ '::Pantry:Edit' | abpLocalization }}
+                  </button>
+                  <button *ngIf="item.status === 1" class="btn btn-sm btn-outline-success" (click)="consumir(item)">
+                    <i class="fa fa-check"></i> {{ '::Pantry:Consume' | abpLocalization }}
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger" (click)="eliminar(item)">
+                    <i class="fa fa-trash"></i> {{ '::Pantry:Delete' | abpLocalization }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="d-md-none d-flex flex-column gap-3">
+        <div *ngFor="let item of items" class="border rounded p-3">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <span class="fw-bold text-break">{{ item.productName }}</span>
+            <span class="badge flex-shrink-0" [ngClass]="item.status === 1 ? 'bg-success' : 'bg-secondary'">
+              {{ item.status === 1 ? ('::Pantry:Active' | abpLocalization) : ('::Pantry:Consumed' | abpLocalization) }}
+            </span>
+          </div>
+
+          <div class="small mb-1">
+            <span class="text-muted">{{ '::Pantry:Quantity' | abpLocalization }}:</span>
+            {{ item.quantity !== null && item.quantity !== undefined ? item.quantity : ('::Pantry:NotSpecified' | abpLocalization) }}
+          </div>
+          <div class="small mb-1">
+            <span class="text-muted">{{ '::Pantry:Unit' | abpLocalization }}:</span>
+            {{ item.unit ? item.unit : ('::Pantry:NotSpecified' | abpLocalization) }}
+          </div>
+          <div class="small mb-3">
+            <span class="text-muted">{{ '::Pantry:ExpirationDate' | abpLocalization }}:</span>
+            {{ item.expirationDate ? (item.expirationDate | date:'mediumDate') : ('::Pantry:NotSpecified' | abpLocalization) }}
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            <button class="btn btn-sm btn-outline-primary" (click)="abrirEditar(item)">
+              <i class="fa fa-pencil"></i> {{ '::Pantry:Edit' | abpLocalization }}
+            </button>
+            <button *ngIf="item.status === 1" class="btn btn-sm btn-outline-success" (click)="consumir(item)">
+              <i class="fa fa-check"></i> {{ '::Pantry:Consume' | abpLocalization }}
+            </button>
+            <button class="btn btn-sm btn-outline-danger" (click)="eliminar(item)">
+              <i class="fa fa-trash"></i> {{ '::Pantry:Delete' | abpLocalization }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </ng-container>
   </div>
 </div>
 
