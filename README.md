@@ -127,18 +127,26 @@ En el componente `PantryComponent` se optó por invocar directamente `PantryItem
 - **Datos faltantes (RF-09):** Cuando un ítem no posee cantidad, unidad o fecha de vencimiento cargada, la tabla lo comunica claramente con la etiqueta localizada `::Pantry:NotSpecified` ("Sin especificar" / "Not specified") sin inventar valores ficticios.
 
 ### 4. Manejo de errores y validaciones
-- **Validación del lado del cliente y servidor:** El formulario reactivo de edición valida que la cantidad no sea negativa (`min: 0`) y que la unidad no exceda los 50 caracteres (`maxLength: 50`), deshabilitando el guardado mientras haya errores o mientras se procesa la petición (`isSaving`). Estas reglas coinciden con los DataAnnotations del DTO (`UpdatePantryItemDto`) y validaciones del dominio (`PantryItem.SetQuantity`).
-- **Manejo de errores HTTP:** En la carga, los errores activan el banner de error localizado con botón para reintentar la consulta. Al guardar, si la petición es rechazada por el servidor, el modal no se cierra y los valores ingresados no se pierden, permitiendo corregirlos.
+- **Validación del lado del cliente y servidor:** El formulario reactivo de edición valida que la cantidad no sea negativa (`min: 0`), que la unidad no exceda los 50 caracteres (`maxLength: 50`) y que la fecha de vencimiento sea válida, deshabilitando el guardado mientras haya errores o mientras se procesa la petición (`isSaving`). Estas reglas coinciden con los DataAnnotations del DTO (`UpdatePantryItemDto`) y validaciones del dominio (`PantryItem.SetQuantity`).
+- **Manejo de errores HTTP:** en la carga, el componente maneja el error por sí mismo, es decir, muestra el banner localizado con botón para reintentar. Por eso, llama a 'getList' con '{skipHandleError: true}', para que ABP no muestre además su ventana genérica, que incluye detalles técnicos de la petición. Al guardar, consumir y eliminar se mantiene el manejo predeterminado de ABP, que informa el mensaje del servidor. Si la actualización es rechazada el modal no se cierra y los valores ingresados no se pierden, permitiendo corregirlos.
 - **Confirmación de eliminación:** La eliminación requiere confirmación mediante `ConfirmationService` de `@abp/ng.theme.shared`. Si el usuario cancela, no se emite ninguna petición HTTP hacia el servidor.
 - **Aislamiento por usuario:** El backend (`PantryItemAppService`) obtiene siempre el usuario autenticado mediante `ICurrentUser.GetId()`. Si se intenta acceder a un ítem inexistente o perteneciente a otro usuario, el servicio responde con `EntityNotFoundException` (HTTP 404), garantizando aislamiento absoluto de datos entre usuarios.
 
-### 5. Resumen de Pruebas Automatizadas
+### 5. Verificación en ancho de pantalla reducido
+- **Anchos probados:** `360 × 800 px` y `375 × 812 px` (viewport móvil con los estilos Bootstrap / LeptonX Lite de la aplicación).
+- **Resultado de desplazamiento horizontal:** **No se produce desplazamiento horizontal** de la página en ninguno de los dos anchos probados (`scrollWidth === clientWidth`, sin elementos con desbordamiento horizontal).
+- **Adaptación implementada:** En anchos menores a `768 px` (`d-md-none`), cada ítem se presenta en una tarjeta vertical con quiebre de texto (`text-break`) y botones de acción con ajuste automático (`d-flex flex-wrap gap-2`), y el banner de error también envuelve su botón de reintento (`flex-wrap gap-2`). A partir de `768 px` (`d-none d-md-block`), se mantiene la vista tabular dentro de `.table-responsive`.
+
+### 6. Resumen de Pruebas Automatizadas
 - **Backend (.NET):** 47 pruebas unitarias y de integración en verde (`SmartPantry.Domain.Tests`, `SmartPantry.Application.Tests`, `SmartPantry.EntityFrameworkCore.Tests`).
-- **Frontend (Angular / Vitest):** 7 pruebas unitarias en verde que cubren:
-  1. Carga inicial y despliegue del estado con resultados.
-  2. Manejo de estado de despensa vacía.
-  3. Manejo de estado de error del backend.
-  4. Validación de cantidad no negativa en el formulario de edición.
-  5. Envío exitoso con datos válidos de edición.
-  6. Confirmación de eliminación y llamada al servicio.
-  7. Cancelación de confirmación sin llamada al servidor.
+- **Frontend (Angular / Vitest + TestBed):** 10 pruebas unitarias en verde sobre el componente y su plantilla real (`pantry.component.html`), que cubren:
+  1. Respuesta del listado pendiente mediante `Subject` de RxJS: comprueba que se renderiza el estado de carga (`.spinner-border` y `::Pantry:Loading`) **sin mostrar** el mensaje de lista vacía (`.alert-info` / `::Pantry:Empty`), y que al resolverse la petición desaparece la carga y se muestra el estado correspondiente.
+  2. Carga inicial y despliegue del estado con resultados.
+  3. Manejo de estado de despensa vacía.
+  4. Manejo de estado de error del backend con opción de reintentar.
+  5. Carga de la lista con `skipHandleError`, para mostrar solo el banner de error propio.
+  6. Validación de cantidad no negativa en el formulario de edición.
+  7. Validación de fecha de vencimiento válida en el formulario de edición.
+  8. Envío exitoso con datos válidos de edición.
+  9. Confirmación de eliminación y llamada al servicio.
+  10. Cancelación de confirmación sin llamada al servidor.
