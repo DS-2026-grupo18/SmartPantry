@@ -21,13 +21,38 @@ import { PantryItemDto } from '../proxy/pantry/models';
 import { PantryItemService } from '../proxy/pantry/pantry-item.service';
 import pantryTemplateHtml from './pantry.component.html?raw';
 
+const esTexts: Record<string, string> = {
+  '::Pantry:MyPantry': 'Mi Despensa',
+  '::Pantry:Loading': 'Cargando despensa...',
+  '::Pantry:Empty': 'No tienes productos en tu despensa.',
+  '::Pantry:Error': 'No se pudo cargar la despensa.',
+  '::Pantry:Retry': 'Reintentar',
+  '::Pantry:ProductName': 'Producto',
+  '::Pantry:ExpirationDate': 'Vencimiento',
+  '::Pantry:Quantity': 'Cantidad',
+  '::Pantry:Unit': 'Unidad',
+  '::Pantry:Status': 'Estado',
+  '::Pantry:Actions': 'Acciones',
+  '::Pantry:Consumed': 'Consumido',
+  '::Pantry:Active': 'Activo',
+  '::Pantry:NotSpecified': 'Sin especificar',
+  '::Pantry:Edit': 'Editar',
+  '::Pantry:Consume': 'Consumir',
+  '::Pantry:Delete': 'Eliminar',
+  '::Pantry:Save': 'Guardar',
+  '::Pantry:Cancel': 'Cancelar',
+  '::Pantry:QuantityCannotBeNegative': 'La cantidad no puede ser negativa',
+  '::Pantry:UnitTooLong': 'La unidad es demasiado larga',
+  '::Pantry:InvalidDate': 'La fecha no es válida',
+};
+
 @Pipe({
   name: 'abpLocalization',
   standalone: true,
 })
 class MockLocalizationPipe implements PipeTransform {
   transform(key: string): string {
-    return key;
+    return esTexts[key] ?? key;
   }
 }
 
@@ -96,6 +121,8 @@ describe('PantryComponent', () => {
     const respuestaPendiente$ = new Subject<PagedResultDto<PantryItemDto>>();
     mockPantryService.getList.mockReturnValue(respuestaPendiente$.asObservable());
 
+    component.crearFormulario();
+    component.cargarDatos();
     fixture.detectChanges();
 
     const dom: HTMLElement = fixture.nativeElement;
@@ -103,9 +130,9 @@ describe('PantryComponent', () => {
     expect(component.hasError).toBe(false);
     expect(component.items.length).toBe(0);
     expect(dom.querySelector('.spinner-border')).not.toBeNull();
-    expect(dom.textContent).toContain('::Pantry:Loading');
+    expect(dom.textContent).toContain('Cargando despensa...');
     expect(dom.querySelector('.alert-info')).toBeNull();
-    expect(dom.textContent).not.toContain('::Pantry:Empty');
+    expect(dom.textContent).not.toContain('No tienes productos en tu despensa.');
     expect(dom.querySelector('.alert-danger')).toBeNull();
     expect(dom.querySelector('table')).toBeNull();
 
@@ -115,8 +142,9 @@ describe('PantryComponent', () => {
 
     expect(component.isLoading).toBe(false);
     expect(dom.querySelector('.spinner-border')).toBeNull();
+    expect(dom.textContent).not.toContain('Cargando despensa...');
     expect(dom.querySelector('.alert-info')).not.toBeNull();
-    expect(dom.textContent).toContain('::Pantry:Empty');
+    expect(dom.textContent).toContain('No tienes productos en tu despensa.');
   });
 
   it('debe iniciar y cargar la lista de items correctamente (estado con resultados)', () => {
@@ -143,7 +171,7 @@ describe('PantryComponent', () => {
     expect(component.hasError).toBe(false);
     expect(component.items.length).toBe(0);
     expect(dom.querySelector('.alert-info')).not.toBeNull();
-    expect(dom.textContent).toContain('::Pantry:Empty');
+    expect(dom.textContent).toContain('No tienes productos en tu despensa.');
     expect(dom.querySelector('.spinner-border')).toBeNull();
   });
 
@@ -157,8 +185,8 @@ describe('PantryComponent', () => {
     expect(component.hasError).toBe(true);
     expect(component.items.length).toBe(0);
     expect(dom.querySelector('.alert-danger')).not.toBeNull();
-    expect(dom.textContent).toContain('::Pantry:Error');
-    expect(dom.textContent).toContain('::Pantry:Retry');
+    expect(dom.textContent).toContain('No se pudo cargar la despensa.');
+    expect(dom.textContent).toContain('Reintentar');
   });
 
   it('debe cargar la lista sin el manejo de errores predeterminado de ABP', () => {
